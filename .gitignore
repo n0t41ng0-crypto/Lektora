@@ -1,0 +1,12 @@
+.idea/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+Storage/logs/
+Storage/audio/
+Storage/results/
+Storage/models/
+*.gguf
+*.log
+Runtime/llama.cpp/
