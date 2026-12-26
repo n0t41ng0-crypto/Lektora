@@ -5,11 +5,7 @@ from faster_whisper import WhisperModel
 
 class WhisperEngine:
     def __init__(self):
-        # Название модели можно будет поменять без изменения кода.
         model_name = os.getenv("LEKTORA_WHISPER_MODEL", "large-v3-turbo")
-
-        # По умолчанию используем CPU, чтобы модуль мог запуститься
-        # и на компьютере без NVIDIA-видеокарты.
         device = os.getenv("LEKTORA_WHISPER_DEVICE", "cpu")
         compute_type = os.getenv("LEKTORA_WHISPER_COMPUTE", "int8")
 

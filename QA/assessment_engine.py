@@ -7,27 +7,13 @@ from QA.Qa_engine import QAEngine
 
 
 class AssessmentEngine:
-    """
-    Создание тестов и заданий с развёрнутым ответом
-    на основе сохранённых конспектов Lektora.
-    """
 
     def __init__(self, qa_engine=None):
-        # Используем уже существующий QAEngine.
         self.qa = qa_engine or QAEngine()
-
-        # Берём тот же объект подключения к Qwen.
         self.qwen = self.qa.qwen
 
     def _parse_json(self, text):
-        """
-        Преобразует ответ Qwen в Python-словарь.
-        Убирает Markdown-обрамление, если модель его добавила.
-        """
-
         text = text.strip()
-
-        # Удаляем ```json и ``` в начале и конце ответа.
         text = re.sub(
             r"^```(?:json)?\s*|\s*```$",
             "",
@@ -39,8 +25,6 @@ class AssessmentEngine:
             return json.loads(text)
 
         except json.JSONDecodeError:
-            # Если модель добавила пояснение вокруг JSON,
-            # пытаемся извлечь JSON-объект.
             start = text.find("{")
             end = text.rfind("}")
 
@@ -52,8 +36,6 @@ class AssessmentEngine:
             return json.loads(text[start:end + 1])
 
     def _save_json(self, lecture_dir, filename, data):
-        """Сохраняет учебные материалы в папке лекции."""
-
         lecture_dir = Path(lecture_dir)
 
         file_path = lecture_dir / filename
@@ -70,10 +52,6 @@ class AssessmentEngine:
         return file_path
 
     def generate_quiz(self, lecture_dir, question_count=10):
-        """
-        Создаёт тест с вариантами ответов.
-        Один вопрос — четыре варианта — один правильный ответ.
-        """
 
         if not 1 <= question_count <= 30:
             raise ValueError(
@@ -209,9 +187,6 @@ correct_index — номер правильного варианта:
         return quiz, quiz_path
 
     def generate_open_tasks(self, lecture_dir, task_count=5):
-        """
-        Создаёт задания, требующие развёрнутого ответа.
-        """
 
         if not 1 <= task_count <= 20:
             raise ValueError(

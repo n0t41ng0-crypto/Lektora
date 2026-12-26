@@ -22,17 +22,11 @@ SUPPORTED_FORMATS = {
 
 
 class AudioManager:
-    """Загрузка, поиск и управление аудиофайлами Lektora."""
-
     def __init__(self):
         INBOX_DIR.mkdir(parents=True, exist_ok=True)
         PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
     def import_audio(self, source: str) -> Path:
-        """
-        Копирует аудиофайл в Storage/audio/inbox.
-        Можно передать полный путь или путь к файлу.
-        """
         source_path = Path(source).expanduser()
 
         if not source_path.exists() or not source_path.is_file():
@@ -47,8 +41,6 @@ class AudioManager:
             )
 
         destination = INBOX_DIR / source_path.name
-
-        # Не перезаписываем существующий файл.
         if destination.exists():
             number = 1
             while True:
@@ -67,16 +59,10 @@ class AudioManager:
         return destination
 
     def find_audio(self, filename: str) -> Path:
-        """
-        Ищет аудио только по имени файла.
-        Сначала проверяет папку inbox, затем processed.
-        """
         filename = filename.strip()
 
         if not filename:
             raise ValueError("Название файла не может быть пустым.")
-
-        # Запрещаем передавать пути вместо имени.
         if Path(filename).name != filename:
             raise ValueError(
                 "Введите только название файла, например biology.wav"
@@ -93,7 +79,6 @@ class AudioManager:
         )
 
     def list_audio(self) -> list[Path]:
-        """Возвращает список аудиофайлов проекта."""
         files = []
 
         for folder in (INBOX_DIR, PROCESSED_DIR):
@@ -107,16 +92,13 @@ class AudioManager:
         return sorted(files, key=lambda file: file.name.lower())
 
     def mark_as_processed(self, audio_path: Path) -> Path:
-        """Перемещает обработанный файл в папку processed."""
         audio_path = audio_path.resolve()
 
         if audio_path.parent not in {
             INBOX_DIR.resolve(),
             PROCESSED_DIR.resolve(),
         }:
-            raise ValueError(
-                "Можно перемещать только аудио из хранилища Lektora."
-            )
+            raise ValueError()
 
         if audio_path.parent == PROCESSED_DIR.resolve():
             return audio_path

@@ -1,17 +1,4 @@
 
-"""
-Qwen Server Manager для Lektora.
-
-Автоматически:
-1. Определяет папку проекта.
-2. Находит llama-server.
-3. Находит GGUF-модель Qwen.
-4. Проверяет, не запущен ли сервер ранее.
-5. Запускает сервер при необходимости.
-6. Ожидает готовности API.
-7. Останавливает только собственный процесс.
-"""
-
 from __future__ import annotations
 
 import os
@@ -23,42 +10,25 @@ from pathlib import Path
 from urllib.request import urlopen
 from urllib.error import URLError
 
-
-# ============================================================
-# 1. ОСНОВНЫЕ НАСТРОЙКИ
-# ============================================================
-
-# Корневая папка проекта Lektora.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-# Папка с исполняемыми файлами llama.cpp.
 RUNTIME_DIR = PROJECT_ROOT / "Runtime" / "llama.cpp"
 
-# Папка с моделями.
 MODELS_DIR = PROJECT_ROOT / "Storage" / "models" / "qwen"
 
-# Папка для журналов.
 LOGS_DIR = PROJECT_ROOT / "Storage" / "logs"
 
-# Адрес локального сервера.
 SERVER_HOST = os.getenv("LEKTORA_QWEN_HOST", "127.0.0.1")
 SERVER_PORT = int(os.getenv("LEKTORA_QWEN_PORT", "8080"))
 
 SERVER_URL = f"http://{SERVER_HOST}:{SERVER_PORT}"
 
-# Время ожидания загрузки модели.
 STARTUP_TIMEOUT = 300
 
-# Интервал между проверками сервера.
 CHECK_INTERVAL = 2
 
-# Контекст модели.
 CONTEXT_SIZE = int(os.getenv("LEKTORA_QWEN_CONTEXT", "8192"))
 
-
-# ============================================================
-# 2. УПРАВЛЕНИЕ СЕРВЕРОМ
-# ============================================================
 
 class QwenServer:
 
@@ -69,16 +39,7 @@ class QwenServer:
 
         self.system = platform.system().lower()
 
-    # --------------------------------------------------------
-    # Поиск исполняемого файла llama.cpp
-    # --------------------------------------------------------
-
     def find_server_executable(self) -> Path:
-        """
-        Ищет llama-server в Runtime/llama.cpp.
-
-        Поддерживает Windows и Linux.
-        """
 
         if self.system == "windows":
             executable_names = [
@@ -100,8 +61,6 @@ class QwenServer:
                 f"Не найдена папка llama.cpp: {RUNTIME_DIR}"
             )
 
-        # Сначала ищем в корне Runtime/llama.cpp,
-        # затем во вложенных папках, например bin.
         for name in executable_names:
             direct_path = RUNTIME_DIR / name
 
@@ -120,17 +79,7 @@ class QwenServer:
             "В ней должна находиться подходящая сборка llama.cpp."
         )
 
-    # --------------------------------------------------------
-    # Поиск модели Qwen
-    # --------------------------------------------------------
-
     def find_model(self) -> Path:
-        """
-        Ищет GGUF-файл Qwen.
-
-        Можно задать конкретный путь через переменную среды
-        LEKTORA_QWEN_MODEL.
-        """
 
         custom_model = os.getenv("LEKTORA_QWEN_MODEL")
 
@@ -175,10 +124,6 @@ class QwenServer:
 
         return models[0].resolve()
 
-    # --------------------------------------------------------
-    # Проверка доступности API
-    # --------------------------------------------------------
-
     def is_available(self) -> bool:
         """
         Проверяет, отвечает ли llama.cpp API.
@@ -193,10 +138,6 @@ class QwenServer:
 
         except (URLError, OSError, TimeoutError):
             return False
-
-    # --------------------------------------------------------
-    # Чтение последних строк журнала
-    # --------------------------------------------------------
 
     @staticmethod
     def read_log_tail(log_path: Path, lines: int = 25) -> str:
@@ -214,14 +155,7 @@ class QwenServer:
         except OSError:
             return "Не удалось прочитать журнал."
 
-    # --------------------------------------------------------
-    # Запуск Qwen
-    # --------------------------------------------------------
-
     def start(self):
-        """
-        Запускает Qwen, если сервер ещё не работает.
-        """
 
         print("\nПроверка сервера Qwen...")
 
@@ -281,7 +215,6 @@ class QwenServer:
 
             while time.monotonic() - start_time < STARTUP_TIMEOUT:
 
-                # Проверяем, не завершился ли процесс.
                 exit_code = self.process.poll()
 
                 if exit_code is not None:
@@ -293,7 +226,6 @@ class QwenServer:
                         f"Последние записи журнала:\n{log_text}"
                     )
 
-                # Проверяем готовность API.
                 if self.is_available():
                     print("\nQwen успешно запущена!")
                     print(f"API доступен: {SERVER_URL}")
@@ -313,16 +245,7 @@ class QwenServer:
             self.stop()
             raise
 
-    # --------------------------------------------------------
-    # Остановка Qwen
-    # --------------------------------------------------------
-
     def stop(self):
-        """
-        Останавливает только тот сервер,
-        который был запущен этим экземпляром Lektora.
-        """
-
         if self.started_by_us and self.process is not None:
 
             if self.process.poll() is None:

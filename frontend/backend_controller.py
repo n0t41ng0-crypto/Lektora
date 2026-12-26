@@ -10,10 +10,6 @@ from Audio.audio_manager import AudioManager
 from lecture_pipeline import LecturePipeline
 
 
-# ============================================================
-# Поток анализа лекции
-# ============================================================
-
 class AnalysisWorker(QThread):
 
     completed = Signal(str, str)
@@ -134,11 +130,6 @@ class AnalysisWorker(QThread):
 
             self.failed.emit(error_details)
 
-
-# ============================================================
-# Контроллер Backend
-# ============================================================
-
 class BackendController(QObject):
 
     def __init__(self, main_window):
@@ -150,17 +141,12 @@ class BackendController(QObject):
 
         self.lectures_page = self.window.lectures_page
 
-        # Подключаем действия страницы лекций.
         self.lectures_page.actionRequested.connect(
             self.handle_lecture_action
         )
 
-        # Загружаем список аудиофайлов при запуске.
         self.refresh_audio_list()
 
-    # --------------------------------------------------------
-    # Обработка действий страницы лекций
-    # --------------------------------------------------------
 
     def handle_lecture_action(self, action):
 
@@ -173,19 +159,12 @@ class BackendController(QObject):
         elif action == "open_results":
             self.open_results()
 
-    # --------------------------------------------------------
-    # Обновление списка аудиофайлов
-    # --------------------------------------------------------
-
     def refresh_audio_list(self):
 
         audio_files = self.audio_manager.list_audio()
 
         self.lectures_page.set_audio_files(audio_files)
 
-    # --------------------------------------------------------
-    # Загрузка аудио
-    # --------------------------------------------------------
 
     def upload_audio(self):
 
@@ -220,13 +199,9 @@ class BackendController(QObject):
 
             self.window.show_error(error_details)
 
-    # --------------------------------------------------------
-    # Запуск анализа
-    # --------------------------------------------------------
 
     def analyze_audio(self):
 
-        # Проверяем, не работает ли уже другой анализ.
         if self.worker is not None and self.worker.isRunning():
 
             self.window.statusBar().showMessage(
@@ -247,7 +222,6 @@ class BackendController(QObject):
 
         self.worker = AnalysisWorker(audio_path, self.window)
 
-        # Подключаем сигналы потока.
         self.worker.progress.connect(
             self.update_analysis_status
         )
@@ -263,8 +237,6 @@ class BackendController(QObject):
         self.worker.finished.connect(
             self.analysis_finished
         )
-
-        # Показываем страницу анализа.
         self.window.show_analysis(
             Path(audio_path).name
         )
@@ -275,17 +247,9 @@ class BackendController(QObject):
 
         self.worker.start()
 
-    # --------------------------------------------------------
-    # Обновление состояния анализа
-    # --------------------------------------------------------
-
     def update_analysis_status(self, message):
 
         self.window.analysis_page.set_status(message)
-
-    # --------------------------------------------------------
-    # Успешное завершение анализа
-    # --------------------------------------------------------
 
     def analysis_completed(self, result_dir, processed_path):
 
@@ -322,9 +286,6 @@ class BackendController(QObject):
 
             self.window.show_error(error_details)
 
-    # --------------------------------------------------------
-    # Ошибка анализа
-    # --------------------------------------------------------
 
     def analysis_failed(self, error):
 
@@ -341,17 +302,11 @@ class BackendController(QObject):
             7000
         )
 
-    # --------------------------------------------------------
-    # Завершение потока
-    # --------------------------------------------------------
 
     def analysis_finished(self):
 
         self.worker = None
 
-    # --------------------------------------------------------
-    # Открытие последнего результата
-    # --------------------------------------------------------
 
     def open_results(self):
 

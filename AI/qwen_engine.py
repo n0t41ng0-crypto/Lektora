@@ -1,14 +1,9 @@
-
-"""Подключение Lektora к локальной модели Qwen через llama.cpp."""
-
 from __future__ import annotations
 
 import requests
 
 
 class QwenEngine:
-    """Управляет запросами к локальной модели Qwen 9B."""
-
     def __init__(
         self,
         server_url: str = "http://127.0.0.1:8080",
@@ -18,8 +13,6 @@ class QwenEngine:
         self.timeout = timeout
 
     def is_available(self) -> bool:
-        """Проверяет доступность llama-server."""
-
         try:
             response = requests.get(
                 f"{self.server_url}/v1/models",
@@ -38,8 +31,6 @@ class QwenEngine:
         max_tokens: int = 3000,
         temperature: float = 0.2,
     ) -> str:
-        """Отправляет запрос Qwen и возвращает готовый текст."""
-
         if not user_prompt.strip():
             raise ValueError("Текст запроса пустой.")
 
